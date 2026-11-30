@@ -199,3 +199,11 @@ Reading: a fast non-thinking model in a test-feedback loop reaches a correct sol
 - Time to solution: median 7.3 min; solved within 5 min 27.1%, within 10 min 45.3%, within 30 min 68.4%.
 - Speed: total per-exercise duration 57.5 h summed over exercises (average 920.7 s per exercise); 2.65 M prompt tokens, 3.29 M completion tokens.
 - 4-bit vs 8-bit vs 16-bit Qwen3.8-27B, thinking ON: NVFP4 71.1% (median 3.3 min), FP8 69.3% (4.0 min), BF16 75.1% (7.3 min). 16-bit is about 4-6 points more accurate but about 2x slower to a correct answer; 4-bit is the fastest.
+
+## DeepSeek-V4.1-Flash-1017 UD-IQ2_XXS (~2-bit) on Basalt v0.5.5, both GPUs — thinking OFF, standard 2-try run (2026-11-30)
+
+- Setup: Basalt v0.5.5 across both GPUs (GPU 0 holds 9.6 GiB as the main card, GPU 1 holds the 93.2 GiB expert tier, 52.9 GiB system RAM); 65,536 context; 1 thread; thinking OFF. Aider Polyglot 225, diff format, standard 2 tries. Run name `full-deepseek-basalt-2gpu-diff-nothink`. Hardware: 2x RTX PRO 6000 Blackwell Max-Q.
+- Result (225 of 225): passed within two tries 149/225 (66.2%); first try 78/225 (34.7%). Malformed replies 10, test timeouts 1. Per language passed/total (within two tries): cpp 17/26, go 25/39, java 26/47, javascript 32/49, python 27/34, rust 22/30.
+- Time to solution: median 30.2 s (0.5 min), mean 40.2 s, 90th percentile 62.2 s; sum of exercise times 150.8 min. Solved within 5, 10 and 30 min all 66.2% (per-exercise maximum not separately checked).
+- Speed: wall clock 04:40 to 07:31 UTC (2h51m); 2.427 M prompt tokens, 0.275 M completion tokens. Server log lines: generation about 69-106 tok/s uncached, prompt read 588-1,319 tok/s.
+- Comparison: the same model on the Maya engine, thinking OFF, standard run scored 68.0% (1 GPU + RAM) and 69.3% (2 GPUs), within run-to-run noise of this result.
