@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One request vs many</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1200px;height:630px;box-sizing:border-box;background:#111418;color:#F4F1EA;font-family:'Inter',system-ui,sans-serif;padding:40px 64px 32px;display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:48px;line-height:1.08">One job or many jobs? The best setup changes</h1>
+    <div style="font-size:22px;color:#A9B1BC">Same model (Qwen3.8-Flash-Next) on one card. Tokens per second.</div>
+  </div>
+  <div style="display:flex;gap:28px;font-size:18px;color:#A9B1BC;align-items:center">
+    <div style="display:flex;gap:8px;align-items:center"><div style="width:18px;height:18px;background:#F2B84B"></div>8-bit build, Basalt</div>
+    <div style="display:flex;gap:8px;align-items:center"><div style="width:18px;height:18px;background:#5EE0B0"></div>4-bit build, SGLang</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <div style="display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:center">
+      <div style="font-size:22px;font-weight:600;line-height:1.2">One request</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:12px;align-items:center"><div style="width:221px;height:28px;background:#F2B84B"></div><div style="font-weight:600;font-size:22px;color:#F2B84B">185</div></div>
+        <div style="display:flex;gap:12px;align-items:center"><div style="width:111px;height:28px;background:#5EE0B0"></div><div style="font-weight:600;font-size:22px;color:#5EE0B0">93</div></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:center">
+      <div style="font-size:22px;font-weight:600;line-height:1.2">Four requests together (total)</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:12px;align-items:center"><div style="width:179px;height:28px;background:#F2B84B"></div><div style="font-weight:600;font-size:22px;color:#F2B84B">about 150</div></div>
+        <div style="display:flex;gap:12px;align-items:center"><div style="width:356px;height:28px;background:#5EE0B0"></div><div style="font-weight:600;font-size:22px;color:#5EE0B0">298</div></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:center">
+      <div style="font-size:22px;font-weight:600;line-height:1.2">Eight requests together (total)</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:12px;align-items:center"><div style="width:206px;height:28px;background:#F2B84B"></div><div style="font-weight:600;font-size:22px;color:#F2B84B">150-172</div></div>
+        <div style="display:flex;gap:12px;align-items:center"><div style="width:520px;height:28px;background:#5EE0B0"></div><div style="font-weight:600;font-size:22px;color:#5EE0B0">435</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:16px;line-height:1.4;color:#A9B1BC;margin-top:auto">The 8-bit build is about twice as fast for a single request. The 4-bit build serves many sessions far better and gives each request twice the context (131,072 vs 65,536 tokens).</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":630}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

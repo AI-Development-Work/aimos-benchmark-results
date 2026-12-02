@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scoreboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1080px;height:1350px;box-sizing:border-box;background:#111418;color:#F4F1EA;font-family:'Inter',system-ui,sans-serif;padding:56px 64px 40px;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:52px;line-height:1.08">Open-weight coding models, one workstation</h1>
+    <div style="font-size:22px;line-height:1.35;color:#A9B1BC">Share of 225 exercises passed within two tries. Aider Polyglot, diff format, one run each.</div>
+  </div>
+  <div style="display:flex;gap:28px;font-size:18px;color:#A9B1BC;align-items:center">
+    <div style="display:flex;gap:8px;align-items:center"><div style="width:18px;height:18px;background:#5EE0B0"></div>Thinking on</div>
+    <div style="display:flex;gap:8px;align-items:center"><div style="width:18px;height:18px;background:#8A94A3"></div>Thinking off</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="15">
+      <div style="display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:center">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="font-size:19px;font-weight:600;line-height:1.15">{{r.name}}</div>
+          <div style="font-size:15px;line-height:1.2;color:#A9B1BC">{{r.detail}}</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="height:30px;width:{{r.w}}px;background:{{r.color}}"></div>
+          <div style="font-size:21px;font-weight:600">{{r.pct}}</div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="font-size:15px;line-height:1.4;color:#A9B1BC;margin-top:auto">Not comparable with leaderboard scores that use other settings. Data: github.com/AI-Development-Work/aimos-benchmark-results</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1080,"height":1350}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // [name, detail, percent, thinking on?] taken from the post's results table
+    const data = [
+      ['Qwen3.8-Flash-Next Q8', 'Strata, one card + RAM', 85.8, true],
+      ['DeepSeek V4.1-Flash (2-bit)', 'Maya, one card + RAM', 85.8, true],
+      ['Qwen3.5-397B Q4_K_M', 'llama.cpp, two cards + RAM', 84.4, false],
+      ['Qwen3.8-27B BF16', 'vLLM, one card', 75.1, true],
+      ['Qwen3.8-Flash-Next Q8', 'Strata, one card + RAM', 74.2, false],
+      ['Qwen3.8-Flash-Next 2-bit', 'Maya, one card', 73.3, false],
+      ['Qwen3.8-Flash-Next NVFP4', 'vLLM, two cards', 72.9, false],
+      ['Qwen3.8-Flash-Next Q8', 'Basalt, one card + RAM', 72.0, false],
+      ['Qwen3.8-27B NVFP4', 'vLLM, one card', 71.1, true],
+      ['DeepSeek V4.1-Flash (2-bit)', 'Maya, two cards', 69.3, false],
+      ['Qwen3-235B-A22B NVFP4', 'vLLM, two cards', 53.8, false],
+      ['gpt-oss-120b', 'vLLM, one card', 53.3, false],
+      ['Qwen3.8-27B FP8', 'vLLM, one card', 50.7, false],
+      ['Mistral Small 4 119B NVFP4', 'vLLM, one card', 15.1, false],
+      ['Devstral Small 2 24B', 'vLLM, one card', 13.8, false]
+    ];
+    return {
+      rows: data.map(([name, detail, p, on]) => ({
+        name, detail,
+        pct: p.toFixed(1) + '%',
+        w: Math.round(p * 5.6),
+        color: on ? '#5EE0B0' : '#8A94A3'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
