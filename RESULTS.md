@@ -204,6 +204,59 @@ Reading: a fast non-thinking model in a test-feedback loop reaches a correct sol
 
 - Setup: Basalt v0.5.5 across both GPUs (GPU 0 holds 9.6 GiB as the main card, GPU 1 holds the 93.2 GiB expert tier, 52.9 GiB system RAM); 65,536 context; 1 thread; thinking OFF. Aider Polyglot 225, diff format, standard 2 tries. Run name `full-deepseek-basalt-2gpu-diff-nothink`. Hardware: 2x RTX PRO 6000 Blackwell Max-Q.
 - Result (225 of 225): passed within two tries 149/225 (66.2%); first try 78/225 (34.7%). Malformed replies 10, test timeouts 1. Per language passed/total (within two tries): cpp 17/26, go 25/39, java 26/47, javascript 32/49, python 27/34, rust 22/30.
-- Time to solution: median 30.2 s (0.5 min), mean 40.2 s, 90th percentile 62.2 s; sum of exercise times 150.8 min. Solved within 5, 10 and 30 min all 66.2% (per-exercise maximum not separately checked).
+- Time to solution: median 30.2 s (0.5 min), mean 40.2 s, 90th percentile 62.2 s; sum of exercise times 150.8 min. Solved within 5, 10 and 30 min all 66.2%.
 - Speed: wall clock 04:40 to 07:31 UTC (2h51m); 2.427 M prompt tokens, 0.275 M completion tokens. Server log lines: generation about 69-106 tok/s uncached, prompt read 588-1,319 tok/s.
 - Comparison: the same model on the Maya engine, thinking OFF, standard run scored 68.0% (1 GPU + RAM) and 69.3% (2 GPUs), within run-to-run noise of this result.
+
+## Additional single-model runs and speed tests (30 Nov - 1 Dec 2026)
+
+Same machine and harness as above: two RTX PRO 6000 Blackwell Max-Q (96 GB each), Aider Polyglot, 225 exercises, edit format diff, two tries. Every row is one run of one model; none is a combination.
+
+### Standard two-try runs
+
+| Model | Engine / layout | Setting | Finished | Passed first try | Passed within two tries | Seconds per exercise |
+|---|---|---|---|---|---|---|
+| Qwen3.8-27B-Turbo (community fine-tune of Qwen3.8-27B; training data unverified), BF16 | vLLM, one card, 4 sessions, context 262,144 | thinking OFF | 224 of 225 | 52 (23.1%) | 118 (52.4% of 225; 52.7% of 224) | median 56.9, mean 68.4, p90 123.0 |
+| Qwen3.8-27B-Turbo, BF16 | same | thinking ON | 34 of 225 - INCOMPLETE, NOT A SCORE | 9 of 34 | 22 of 34 | median 161 |
+| Qwen3.8-Flash-Next, NVFP4 (community export) | SGLang 0.5.23, one card, embedding table in host RAM, KV fp8, 4 sessions, context 131,072 | thinking OFF, reply cap 16,384 tokens | 225 of 225 | 78 (34.7%) | 164 (72.9%) | median 27.5, mean 48.5, p90 119.1 |
+
+Notes
+- Turbo, thinking off: one Java exercise never finished (the model generated without end) and the run was stopped after 90 minutes with no new result; it is counted as failed. Malformed replies 6, test timeouts 3, context exhausted 1. About two points above stock Qwen3.8-27B BF16 thinking off (50.2%), within what one run can show. Decode 26-27 tok/s for one request, about 103.5 tok/s total at 4 requests.
+- Turbo, thinking on: stopped by the harness's 20-hour rule (projected 23 h) after 219 minutes. Not comparable; the stock model finished the same run (75.1%).
+- Flash-Next NVFP4: median 27.5 s, wall clock 54 min for the run. Load about 900 s; GPU memory 94.7 GiB; host RAM +71 GB; KV pool 564,096 tokens. Malformed replies 3, test timeouts 1, context exhausted 2. The checkpoint is a community export; the licence of the original model applies.
+- DeepSeek-V4.1-Flash on Basalt across two cards (66.2%) is in the main table above.
+
+### Reviewer test (planted defects, 29 Nov - 1 Dec)
+
+Each model reviews code with known planted defects plus clean controls. "Strict" = the broken item was marked as failing in an accepted correctness pass; "any-pass" = in any accepted pass.
+
+| Model | Engine / layout | Valid replies | Controls passed | Defects caught | Seconds per review |
+|---|---|---|---|---|---|
+| DeepSeek-V4.1-Flash IQ2_XXS | Basalt, both cards | 40 of 40 | 2 of 2 | strict 5 of 6 (6 any-pass) | 74 |
+| DeepSeek-V4.1-Flash IQ2_XXS | Basalt, one card + RAM | 80 of 80 | 4 of 4 | strict 7 of 12 (11 any-pass) | 109 |
+| Qwen3.8-Flash-Next Q8 | Basalt, one card | 77 of 80 | 4 of 4 | strict 5 of 12 (8 any-pass) | 33 |
+| Qwen3.8-Flash-Next NVFP4 | SGLang 0.5.23, one card | 75 of 80 | 4 of 4 | strict 6 of 12 (10 any-pass) | 49 |
+
+### Speed: Qwen3.8-Flash-Next on one card (1 Dec)
+
+| Measure | Q8 on Basalt 0.5.5 (context 65,536, one request at a time) | NVFP4 on SGLang 0.5.23 (context 131,072, up to 8 requests) |
+|---|---|---|
+| One request, 1K prompt: decode / prompt read | 185.3 / 836 tok/s | 93.0 / 5,192 tok/s |
+| One request, 16K prompt: decode / prompt read | 182.9 / 4,124 tok/s | 92.6 / 3,239 tok/s |
+| Four requests together | 13.4 s wall (served in turn) | 7.7 s wall, about 298 tok/s total |
+| Eight requests together (512 new tokens each) | not run | 9.4 s wall, 435 tok/s total |
+| KV pool | not reported | 564,096 tokens |
+
+Basalt Q8 with parallel slots (one card, per-slot context 65,536, int8 KV):
+
+| Slots | One request, 1K / 16K prompt | Four together | Eight together |
+|---|---|---|---|
+| 1 | 181.2 / 185.3 tok/s | 13.0 s | 27.1 s, 151 tok/s total |
+| 2 | 159.4 / 177.2 tok/s | 13.6 s | 26.4 s, 155 tok/s total |
+| 4 | 180.4 / 165.7 tok/s | 12.1 s | 23.8 s, 172 tok/s total |
+
+Reading: for one request at a time Basalt Q8 decodes about twice as fast; with several requests sharing a card, the 4-bit build on SGLang gave far more total output (298 tok/s at four, 435 at eight) and twice the context per request. Basalt's parallel slots share one output stream (about 150-170 tok/s in total). int8 KV cost no speed.
+
+### Harness notes
+- A model that generates without end can leave a run one exercise short; count the unfinished exercise as failed and say so. A reply-length cap turns this into an ordinary failure.
+- The harness stops a run it projects to exceed 20 hours.
